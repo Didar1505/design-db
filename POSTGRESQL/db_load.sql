@@ -77,3 +77,16 @@ COMMIT;
 ANALYZE products;
 ANALYZE customers;
 ANALYZE sales;
+
+-- print the table properties
+SELECT 
+    relname AS table_name,
+    relpages AS estimated_pages,
+    pg_relation_size(oid) / 8192 AS exact_pages,
+    pg_size_pretty(pg_relation_size(oid)) AS table_only_size,
+    pg_size_pretty(pg_indexes_size(oid)) AS indexes_size,
+    pg_size_pretty(pg_total_relation_size(oid)) AS total_size
+FROM pg_class
+WHERE relname IN ('products', 'customers', 'sales')
+ORDER BY pg_total_relation_size(oid) DESC;
+
