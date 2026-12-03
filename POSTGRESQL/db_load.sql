@@ -1,6 +1,34 @@
 -- Wrap in a transaction for faster bulk insertion
 BEGIN;
 
+CREATE TABLE products (
+    id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    name VARCHAR(100) NOT NULL UNIQUE,
+    category VARCHAR(50) NOT NULL,
+    price NUMERIC(10, 2) NOT NULL CHECK (price > 0),
+    stock INTEGER NOT NULL CHECK (stock >= 0),
+    active BOOLEAN NOT NULL DEFAULT TRUE
+);
+
+CREATE TABLE customers (
+    id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    full_name VARCHAR(120) NOT NULL,
+    email VARCHAR(150) NOT NULL UNIQUE,
+    bonus_points INTEGER NOT NULL DEFAULT 0 CHECK (bonus_points >= 0)
+);
+
+CREATE TABLE sales (
+    id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    product_id INTEGER NOT NULL REFERENCES products(id),
+    customer_id INTEGER NOT NULL REFERENCES customers(id),
+    quantity INTEGER NOT NULL CHECK (quantity > 0),
+    unit_price NUMERIC(10, 2) NOT NULL CHECK (unit_price > 0),
+    total NUMERIC(12, 2) NOT NULL DEFAULT 0 CHECK (total >= 0),
+    status VARCHAR(20) NOT NULL DEFAULT 'new'
+        CHECK (status IN ('new', 'paid', 'cancelled')),
+    sold_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
 -- 1. Generate 10,000 Products
 INSERT INTO products (name, category, price, stock, active)
 SELECT 
